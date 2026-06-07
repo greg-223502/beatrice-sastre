@@ -2,11 +2,12 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#faf8f4" />
   <title>Béatrice Sastre — Peintures Abstraites</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet" />
   <style>
     :root {
       --cream: #f5f0e8;
@@ -16,325 +17,238 @@
       --terra: #c4763a;
       --terra-deep: #8b4e1e;
       --sage: #7a8c6e;
-      --dusty-rose: #c9897a;
-      --gold: #b8962e;
       --border: rgba(26,22,18,0.12);
+      --safe-top: env(safe-area-inset-top);
+      --safe-bottom: env(safe-area-inset-bottom);
     }
 
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    html { scroll-behavior: smooth; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html { scroll-behavior: smooth; font-size: 16px; }
 
     body {
       font-family: 'Cormorant Garamond', Georgia, serif;
       background: var(--warm-white);
       color: var(--ink);
-      cursor: none;
       overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
     }
 
-    /* CUSTOM CURSOR */
-    .cursor {
-      position: fixed;
-      top: 0; left: 0;
-      width: 12px; height: 12px;
-      background: var(--terra);
-      border-radius: 50%;
-      pointer-events: none;
-      z-index: 10000;
-      transform: translate(-50%, -50%);
-      transition: transform 0.08s ease, width 0.2s ease, height 0.2s ease, background 0.2s ease;
-      mix-blend-mode: multiply;
-    }
-    .cursor.expanded {
-      width: 40px; height: 40px;
-      background: var(--terra);
-      opacity: 0.3;
-    }
-
-    /* NAV */
+    /* ── NAV ── */
     nav {
       position: fixed;
       top: 0; left: 0; right: 0;
       z-index: 1000;
-      padding: 1.5rem 2.5rem;
+      padding: calc(var(--safe-top) + 0.9rem) 1.2rem 0.9rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: rgba(250,248,244,0.92);
-      backdrop-filter: blur(8px);
+      background: rgba(250,248,244,0.95);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
     }
 
     .nav-logo {
-      font-size: 1.1rem;
+      font-size: 1rem;
       font-weight: 300;
-      letter-spacing: 0.2em;
+      letter-spacing: 0.18em;
       text-transform: uppercase;
       color: var(--ink);
       text-decoration: none;
+      line-height: 1;
     }
-    .nav-logo span { font-style: italic; color: var(--terra); font-weight: 400; }
+    .nav-logo span { font-style: italic; color: var(--terra); }
 
-    .nav-links { display: flex; gap: 2rem; list-style: none; align-items: center; }
-    .nav-links a {
-      font-family: 'DM Mono', monospace;
-      font-size: 0.7rem;
-      letter-spacing: 0.15em;
-      text-transform: uppercase;
-      color: var(--ink-light);
-      text-decoration: none;
-      transition: color 0.2s;
+    .nav-right { display: flex; align-items: center; gap: 0.8rem; }
+
+    .nav-menu-btn {
+      background: none; border: none;
+      color: var(--ink); font-size: 1.3rem;
+      padding: 0.3rem;
+      display: flex; flex-direction: column; gap: 4px;
     }
-    .nav-links a:hover { color: var(--terra); }
+    .nav-menu-btn span {
+      display: block; width: 20px; height: 1.5px;
+      background: var(--ink);
+      transition: all 0.3s;
+    }
 
     .cart-btn {
       font-family: 'DM Mono', monospace;
-      font-size: 0.7rem;
-      letter-spacing: 0.1em;
+      font-size: 0.65rem;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
       background: var(--ink);
       color: var(--cream);
       border: none;
-      padding: 0.6rem 1.2rem;
-      cursor: none;
-      transition: background 0.2s;
+      padding: 0.55rem 1rem;
+      border-radius: 2px;
     }
-    .cart-btn:hover { background: var(--terra); }
+    .cart-btn:active { background: var(--terra); }
 
-    /* HERO */
+    /* MOBILE MENU */
+    .mobile-menu {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: var(--ink);
+      z-index: 900;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2.5rem;
+      transform: translateY(-100%);
+      transition: transform 0.4s cubic-bezier(.4,0,.2,1);
+    }
+    .mobile-menu.open { transform: translateY(0); }
+    .mobile-menu a {
+      font-size: 2rem;
+      font-weight: 300;
+      color: var(--cream);
+      text-decoration: none;
+      letter-spacing: 0.05em;
+    }
+    .mobile-menu a:active { color: var(--terra); }
+    .menu-close {
+      position: absolute;
+      top: 1.5rem; right: 1.5rem;
+      background: none; border: none;
+      color: var(--cream); font-size: 2rem;
+    }
+
+    /* ── HERO ── */
     .hero {
-      min-height: 100vh;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      padding-top: 5rem;
+      min-height: 100svh;
+      padding-top: 60px;
+      display: flex;
+      flex-direction: column;
       position: relative;
       overflow: hidden;
     }
 
-    .hero::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(ellipse at 70% 30%, rgba(196,118,58,0.07) 0%, transparent 60%),
-                  radial-gradient(ellipse at 20% 80%, rgba(122,140,110,0.06) 0%, transparent 50%);
-      pointer-events: none;
+    .hero-images {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 2px;
+      min-height: 55vw;
     }
-
-    /* Grain texture */
-    .hero::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
-      pointer-events: none;
-      opacity: 0.4;
+    .hero-img-cell { overflow: hidden; position: relative; }
+    .hero-img-cell:first-child { grid-row: 1 / 3; }
+    .hero-color {
+      width: 100%; height: 100%;
+      display: block;
+      transition: transform 0.6s ease;
     }
+    .c1 { background: linear-gradient(135deg,#c4763a,#8b4e1e 50%,#d4956a); }
+    .c2 { background: linear-gradient(200deg,#4a6b5a,#7a8c6e 60%,#3d5c4a); }
+    .c3 { background: linear-gradient(45deg,#c9897a,#8c4f45 60%,#d4a898); }
 
-    .hero-left {
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      padding: 5rem 3rem 5rem 4rem;
+    .hero-text {
+      padding: 1.8rem 1.4rem 2rem;
+      background: var(--warm-white);
       position: relative;
-      z-index: 1;
     }
-
     .hero-tag {
       font-family: 'DM Mono', monospace;
-      font-size: 0.65rem;
-      letter-spacing: 0.25em;
+      font-size: 0.6rem;
+      letter-spacing: 0.22em;
       text-transform: uppercase;
       color: var(--terra);
-      margin-bottom: 2rem;
-      opacity: 0;
-      animation: fadeUp 0.8s 0.2s ease forwards;
+      margin-bottom: 0.8rem;
     }
-
     .hero-title {
-      font-size: clamp(3rem, 6vw, 5.5rem);
+      font-size: 2.4rem;
       font-weight: 300;
-      line-height: 1.05;
+      line-height: 1.08;
       letter-spacing: -0.01em;
-      margin-bottom: 1.5rem;
-      opacity: 0;
-      animation: fadeUp 0.9s 0.4s ease forwards;
+      margin-bottom: 0.8rem;
     }
-    .hero-title em {
-      font-style: italic;
-      font-weight: 300;
-      color: var(--terra);
-      display: block;
-    }
-
+    .hero-title em { font-style: italic; color: var(--terra); display: block; }
     .hero-desc {
-      font-size: 1.1rem;
+      font-size: 1rem;
       font-weight: 300;
-      line-height: 1.8;
+      line-height: 1.75;
       color: var(--ink-light);
-      max-width: 380px;
-      margin-bottom: 3rem;
-      opacity: 0;
-      animation: fadeUp 0.9s 0.6s ease forwards;
+      margin-bottom: 1.5rem;
     }
-
     .hero-cta {
       display: flex;
       gap: 1rem;
       align-items: center;
-      opacity: 0;
-      animation: fadeUp 0.9s 0.8s ease forwards;
     }
-
     .btn-primary {
       background: var(--terra);
       color: white;
       border: none;
-      padding: 1rem 2.5rem;
+      padding: 0.9rem 1.8rem;
       font-family: 'DM Mono', monospace;
-      font-size: 0.72rem;
-      letter-spacing: 0.15em;
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
       text-decoration: none;
-      cursor: none;
-      transition: background 0.25s, transform 0.2s;
       display: inline-block;
+      border-radius: 2px;
     }
-    .btn-primary:hover { background: var(--terra-deep); transform: translateY(-2px); }
-
-    .btn-secondary {
+    .btn-primary:active { background: var(--terra-deep); }
+    .btn-ghost {
       font-family: 'DM Mono', monospace;
-      font-size: 0.72rem;
-      letter-spacing: 0.15em;
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
       color: var(--ink);
       text-decoration: none;
       border-bottom: 1px solid var(--ink);
       padding-bottom: 2px;
-      transition: color 0.2s, border-color 0.2s;
-    }
-    .btn-secondary:hover { color: var(--terra); border-color: var(--terra); }
-
-    .hero-right {
-      position: relative;
-      overflow: hidden;
-      background: var(--cream);
     }
 
-    .hero-mosaic {
-      position: absolute;
-      inset: 0;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      grid-template-rows: 1fr 1fr;
-      gap: 3px;
-    }
-
-    .hero-mosaic-cell {
-      overflow: hidden;
-      position: relative;
-      opacity: 0;
-    }
-    .hero-mosaic-cell:nth-child(1) { animation: fadeIn 1s 0.3s ease forwards; grid-row: 1 / 3; }
-    .hero-mosaic-cell:nth-child(2) { animation: fadeIn 1s 0.5s ease forwards; }
-    .hero-mosaic-cell:nth-child(3) { animation: fadeIn 1s 0.7s ease forwards; }
-
-    .hero-mosaic-cell .placeholder-art {
-      width: 100%;
-      height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    /* ── SECTIONS ── */
+    .section-label {
       font-family: 'DM Mono', monospace;
-      font-size: 0.6rem;
-      color: rgba(26,22,18,0.25);
-      letter-spacing: 0.1em;
-      position: relative;
-      overflow: hidden;
-      transition: transform 0.6s ease;
-    }
-    .hero-mosaic-cell:hover .placeholder-art { transform: scale(1.04); }
-
-    .art-1 { background: linear-gradient(135deg, #d4956a 0%, #b86e3a 30%, #7a4a28 60%, #c98855 100%); }
-    .art-2 { background: linear-gradient(210deg, #6b8c7a 0%, #4a6b5a 40%, #8cad96 80%, #3d5c4a 100%); }
-    .art-3 { background: linear-gradient(45deg, #c9897a 0%, #a06058 30%, #d4a898 70%, #8c4f45 100%); }
-
-    .hero-scroll-hint {
-      position: absolute;
-      bottom: 2rem;
-      left: 50%;
-      transform: translateX(-50%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 0.5rem;
-      font-family: 'DM Mono', monospace;
-      font-size: 0.6rem;
-      letter-spacing: 0.2em;
+      font-size: 0.58rem;
+      letter-spacing: 0.22em;
       text-transform: uppercase;
-      color: var(--ink-light);
-      opacity: 0;
-      animation: fadeIn 1s 1.5s ease forwards;
-      z-index: 2;
-    }
-    .scroll-line {
-      width: 1px;
-      height: 40px;
-      background: var(--terra);
-      animation: scrollAnim 2s 2s ease-in-out infinite;
-    }
-    @keyframes scrollAnim {
-      0%, 100% { transform: scaleY(1); opacity: 1; }
-      50% { transform: scaleY(0.5); opacity: 0.4; }
-    }
-
-    /* SECTION STYLES */
-    section { position: relative; }
-
-    .section-header {
-      display: flex;
-      align-items: baseline;
-      gap: 1.5rem;
-      margin-bottom: 3rem;
-    }
-    .section-num {
-      font-family: 'DM Mono', monospace;
-      font-size: 0.65rem;
       color: var(--terra);
-      letter-spacing: 0.1em;
+      margin-bottom: 0.5rem;
     }
     .section-title {
-      font-size: clamp(1.8rem, 3vw, 2.8rem);
+      font-size: 1.9rem;
       font-weight: 300;
-      letter-spacing: -0.01em;
+      line-height: 1.1;
+      margin-bottom: 1.5rem;
     }
     .section-title em { font-style: italic; color: var(--terra); }
 
-    /* GALLERY / SHOP */
+    /* ── BOUTIQUE ── */
     #boutique {
-      padding: 6rem 4rem;
-      background: var(--warm-white);
+      padding: 3rem 1.2rem 4rem;
     }
 
-    .gallery-controls {
+    .filter-row {
       display: flex;
       gap: 0.5rem;
-      margin-bottom: 3rem;
-      flex-wrap: wrap;
+      margin-bottom: 1.8rem;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding-bottom: 0.3rem;
     }
+    .filter-row::-webkit-scrollbar { display: none; }
+
     .filter-btn {
       font-family: 'DM Mono', monospace;
-      font-size: 0.65rem;
-      letter-spacing: 0.12em;
+      font-size: 0.6rem;
+      letter-spacing: 0.1em;
       text-transform: uppercase;
       border: 1px solid var(--border);
       background: transparent;
       color: var(--ink-light);
-      padding: 0.5rem 1.2rem;
-      cursor: none;
-      transition: all 0.2s;
+      padding: 0.5rem 1rem;
+      white-space: nowrap;
+      border-radius: 2px;
     }
-    .filter-btn.active, .filter-btn:hover {
+    .filter-btn.active {
       background: var(--ink);
       color: var(--cream);
       border-color: var(--ink);
@@ -342,829 +256,762 @@
 
     .paintings-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-      gap: 2.5rem;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
     }
 
     .painting-card {
       position: relative;
-      cursor: none;
       opacity: 0;
-      transform: translateY(20px);
-      transition: transform 0.4s ease, box-shadow 0.3s ease;
+      transform: translateY(16px);
+      transition: opacity 0.4s ease, transform 0.4s ease;
     }
-    .painting-card.visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-    .painting-card:hover { transform: translateY(-6px); }
+    .painting-card.visible { opacity: 1; transform: translateY(0); }
 
     .painting-img-wrap {
       position: relative;
       overflow: hidden;
       background: var(--cream);
       aspect-ratio: 3/4;
+      border-radius: 2px;
     }
-
     .painting-img-wrap img,
     .painting-placeholder {
-      width: 100%;
-      height: 100%;
+      width: 100%; height: 100%;
       object-fit: cover;
       display: block;
-      transition: transform 0.6s ease;
     }
-    .painting-card:hover .painting-img-wrap img,
-    .painting-card:hover .painting-placeholder { transform: scale(1.05); }
-
-    .painting-placeholder {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .painting-overlay {
-      position: absolute;
-      inset: 0;
-      background: rgba(26,22,18,0.6);
-      opacity: 0;
-      transition: opacity 0.3s;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .painting-card:hover .painting-overlay { opacity: 1; }
-
-    .overlay-btn {
-      background: white;
-      color: var(--ink);
-      border: none;
-      padding: 0.8rem 1.8rem;
-      font-family: 'DM Mono', monospace;
-      font-size: 0.7rem;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      cursor: none;
-      transform: translateY(10px);
-      transition: transform 0.3s, background 0.2s;
-    }
-    .painting-card:hover .overlay-btn { transform: translateY(0); }
-    .overlay-btn:hover { background: var(--terra); color: white; }
-
     .sold-badge {
       position: absolute;
-      top: 1rem; right: 1rem;
+      top: 0.5rem; right: 0.5rem;
       background: var(--ink);
       color: var(--cream);
       font-family: 'DM Mono', monospace;
-      font-size: 0.6rem;
-      letter-spacing: 0.1em;
+      font-size: 0.5rem;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
-      padding: 0.3rem 0.7rem;
+      padding: 0.25rem 0.5rem;
+      border-radius: 1px;
     }
+    .add-overlay {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      background: linear-gradient(transparent, rgba(26,22,18,0.7));
+      padding: 1.5rem 0.6rem 0.6rem;
+      display: flex;
+      justify-content: flex-end;
+    }
+    .add-overlay button {
+      background: white;
+      border: none;
+      color: var(--ink);
+      font-family: 'DM Mono', monospace;
+      font-size: 0.55rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.4rem 0.7rem;
+      border-radius: 1px;
+    }
+    .add-overlay button:active { background: var(--terra); color: white; }
 
-    .painting-info { padding: 1rem 0 0; }
-    .painting-title {
-      font-size: 1.1rem;
-      font-weight: 400;
-      letter-spacing: 0.01em;
-      margin-bottom: 0.3rem;
-    }
+    .painting-info { padding: 0.6rem 0 0; }
+    .painting-title { font-size: 0.95rem; font-weight: 400; margin-bottom: 0.15rem; line-height: 1.2; }
     .painting-meta {
       font-family: 'DM Mono', monospace;
-      font-size: 0.65rem;
+      font-size: 0.55rem;
       color: var(--ink-light);
-      letter-spacing: 0.08em;
-      margin-bottom: 0.6rem;
+      letter-spacing: 0.06em;
+      margin-bottom: 0.3rem;
     }
-    .painting-price {
-      font-size: 1.4rem;
-      font-weight: 300;
-      color: var(--terra);
-    }
+    .painting-price { font-size: 1.1rem; font-weight: 300; color: var(--terra); }
 
-    /* ABOUT */
-    #artiste {
-      padding: 8rem 4rem;
+    /* ── EXPOSITIONS ── */
+    #expositions {
+      padding: 3rem 1.2rem;
       background: var(--cream);
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6rem;
-      align-items: center;
+    }
+    .expo-list { display: flex; flex-direction: column; gap: 0; }
+    .expo-item {
+      display: flex;
+      flex-direction: column;
+      padding: 1.2rem 0;
+      border-bottom: 1px solid var(--border);
+      gap: 0.3rem;
+    }
+    .expo-item:first-child { border-top: 1px solid var(--border); }
+    .expo-name { font-size: 1.05rem; font-weight: 400; }
+    .expo-lieu {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.62rem;
+      letter-spacing: 0.08em;
+      color: var(--terra);
+      text-transform: uppercase;
     }
 
+    /* ── ARTISTE ── */
+    #artiste {
+      padding: 3rem 1.2rem;
+      background: var(--warm-white);
+    }
     .about-portrait {
-      position: relative;
-      aspect-ratio: 4/5;
-      background: linear-gradient(160deg, #c4763a22 0%, #7a8c6e22 100%);
+      width: 100%;
+      aspect-ratio: 4/3;
+      background: linear-gradient(160deg,#c4763a22,#7a8c6e22);
       display: flex;
       align-items: center;
       justify-content: center;
+      margin-bottom: 1.8rem;
+      border-radius: 2px;
+      position: relative;
     }
-    .about-portrait::before {
+    .about-portrait::after {
       content: '';
       position: absolute;
-      top: 1.5rem; left: 1.5rem; right: -1.5rem; bottom: -1.5rem;
+      top: 0.7rem; left: 0.7rem; right: -0.7rem; bottom: -0.7rem;
       border: 1px solid var(--terra);
+      border-radius: 2px;
       z-index: -1;
     }
     .portrait-placeholder {
       font-family: 'DM Mono', monospace;
-      font-size: 0.65rem;
+      font-size: 0.6rem;
       color: var(--ink-light);
       letter-spacing: 0.1em;
       text-align: center;
+      line-height: 1.8;
     }
-
-    .about-text .section-header { margin-bottom: 2rem; }
     .about-body {
       font-size: 1.05rem;
-      line-height: 1.9;
+      line-height: 1.85;
       color: var(--ink-light);
       font-weight: 300;
-      margin-bottom: 2rem;
+      margin-bottom: 1.2rem;
     }
-    .about-body strong { font-weight: 600; color: var(--ink); }
-
+    .about-body strong { color: var(--ink); font-weight: 600; }
     .about-facts {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 1.5rem;
-      margin-top: 2.5rem;
+      gap: 1rem;
+      margin-top: 1.5rem;
     }
-    .fact-item {
-      border-top: 1px solid var(--border);
-      padding-top: 1rem;
-    }
+    .fact-item { border-top: 1px solid var(--border); padding-top: 0.8rem; }
     .fact-label {
       font-family: 'DM Mono', monospace;
-      font-size: 0.6rem;
-      letter-spacing: 0.15em;
+      font-size: 0.55rem;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
       color: var(--terra);
-      margin-bottom: 0.3rem;
+      margin-bottom: 0.25rem;
     }
-    .fact-value { font-size: 0.95rem; font-weight: 400; }
+    .fact-value { font-size: 0.9rem; font-weight: 400; }
 
-    /* CONTACT */
+    /* ── CONTACT ── */
     #contact {
-      padding: 6rem 4rem;
+      padding: 3rem 1.2rem calc(3rem + var(--safe-bottom));
       background: var(--ink);
       color: var(--cream);
     }
     #contact .section-title { color: var(--cream); }
-    #contact .section-title em { color: var(--terra); }
+    #contact .section-label { color: var(--terra); }
 
-    .contact-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 4rem;
-      margin-top: 3rem;
-    }
-
-    .contact-info p {
-      font-size: 1.05rem;
-      line-height: 1.9;
-      color: rgba(245,240,232,0.7);
-      font-weight: 300;
+    .contact-direct {
       margin-bottom: 2rem;
     }
-    .contact-detail {
-      font-family: 'DM Mono', monospace;
-      font-size: 0.72rem;
-      letter-spacing: 0.1em;
-      color: var(--terra);
-      margin-bottom: 0.5rem;
+    .contact-direct p {
+      font-size: 1rem;
+      line-height: 1.8;
+      color: rgba(245,240,232,0.65);
+      font-weight: 300;
+      margin-bottom: 1rem;
     }
-
-    .contact-form { display: flex; flex-direction: column; gap: 1rem; }
-    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-    .form-field {
+    .contact-link {
       display: flex;
-      flex-direction: column;
-      gap: 0.4rem;
+      align-items: center;
+      gap: 0.7rem;
+      padding: 0.9rem 1rem;
+      background: rgba(245,240,232,0.06);
+      border: 1px solid rgba(245,240,232,0.12);
+      border-radius: 2px;
+      margin-bottom: 0.5rem;
+      text-decoration: none;
+      color: var(--cream);
     }
-    .form-field label {
+    .contact-link:active { background: rgba(196,118,58,0.2); }
+    .contact-link-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.58rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--terra);
+      display: block;
+      margin-bottom: 0.15rem;
+    }
+    .contact-link-val { font-size: 0.95rem; font-weight: 300; }
+
+    .contact-note {
       font-family: 'DM Mono', monospace;
       font-size: 0.6rem;
-      letter-spacing: 0.15em;
-      text-transform: uppercase;
-      color: rgba(245,240,232,0.5);
+      letter-spacing: 0.08em;
+      color: rgba(245,240,232,0.35);
+      text-align: center;
+      margin-top: 1.5rem;
+      line-height: 1.8;
     }
-    .form-field input,
-    .form-field textarea {
-      background: rgba(245,240,232,0.06);
-      border: 1px solid rgba(245,240,232,0.15);
-      color: var(--cream);
-      padding: 0.8rem 1rem;
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 1rem;
-      font-weight: 300;
-      outline: none;
-      transition: border-color 0.2s;
-      cursor: none;
-    }
-    .form-field input::placeholder,
-    .form-field textarea::placeholder { color: rgba(245,240,232,0.3); }
-    .form-field input:focus,
-    .form-field textarea:focus { border-color: var(--terra); }
-    .form-field textarea { resize: vertical; min-height: 120px; }
 
-    .btn-contact {
-      align-self: flex-start;
-      background: var(--terra);
-      color: white;
-      border: none;
-      padding: 1rem 2.5rem;
-      font-family: 'DM Mono', monospace;
-      font-size: 0.72rem;
-      letter-spacing: 0.15em;
-      text-transform: uppercase;
-      cursor: none;
-      transition: background 0.25s;
-    }
-    .btn-contact:hover { background: var(--terra-deep); }
-
-    /* FOOTER */
+    /* ── FOOTER ── */
     footer {
-      padding: 2rem 4rem;
+      padding: 1.5rem 1.2rem calc(1.5rem + var(--safe-bottom));
       background: var(--ink);
-      border-top: 1px solid rgba(245,240,232,0.1);
+      border-top: 1px solid rgba(245,240,232,0.08);
+      text-align: center;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.58rem;
+      letter-spacing: 0.08em;
+      color: rgba(245,240,232,0.3);
+      line-height: 2;
+    }
+
+    /* ── CART DRAWER ── */
+    .cart-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(26,22,18,0.5);
+      z-index: 2000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+    }
+    .cart-overlay.open { opacity: 1; pointer-events: all; }
+
+    .cart-drawer {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      max-height: 85svh;
+      background: var(--warm-white);
+      z-index: 2001;
+      border-radius: 16px 16px 0 0;
+      transform: translateY(100%);
+      transition: transform 0.4s cubic-bezier(.4,0,.2,1);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .cart-drawer.open { transform: translateY(0); }
+
+    .cart-drag { width: 36px; height: 4px; background: var(--border); border-radius: 2px; margin: 0.8rem auto 0; }
+
+    .cart-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      color: rgba(245,240,232,0.4);
-      font-family: 'DM Mono', monospace;
-      font-size: 0.6rem;
-      letter-spacing: 0.1em;
+      padding: 1rem 1.2rem 0.8rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .cart-head-title { font-size: 1.2rem; font-weight: 300; }
+    .cart-close {
+      background: none; border: none;
+      font-size: 1.4rem; color: var(--ink-light);
     }
 
-    /* ADMIN PANEL */
-    .admin-toggle {
-      position: fixed;
-      bottom: 2rem; right: 2rem;
-      z-index: 2000;
-      background: var(--ink);
-      color: var(--cream);
-      border: 1px solid rgba(245,240,232,0.2);
-      padding: 0.7rem 1.2rem;
-      font-family: 'DM Mono', monospace;
-      font-size: 0.62rem;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      cursor: none;
-      transition: background 0.2s;
-    }
-    .admin-toggle:hover { background: var(--terra); }
+    .cart-body { flex: 1; overflow-y: auto; padding: 0 1.2rem; }
 
-    .admin-panel {
-      position: fixed;
-      inset: 0;
-      z-index: 5000;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      background: rgba(26,22,18,0.85);
-      backdrop-filter: blur(6px);
-    }
-    .admin-panel.open { display: flex; }
-
-    .admin-box {
-      background: var(--warm-white);
-      width: min(600px, 95vw);
-      max-height: 90vh;
-      overflow-y: auto;
-      padding: 3rem;
-      position: relative;
-    }
-
-    .admin-close {
-      position: absolute;
-      top: 1.5rem; right: 1.5rem;
-      background: none;
-      border: none;
-      font-size: 1.5rem;
-      cursor: none;
-      color: var(--ink-light);
-    }
-
-    .admin-title {
-      font-size: 1.6rem;
-      font-weight: 300;
-      margin-bottom: 0.3rem;
-    }
-    .admin-subtitle {
-      font-family: 'DM Mono', monospace;
-      font-size: 0.62rem;
-      letter-spacing: 0.1em;
-      color: var(--terra);
-      text-transform: uppercase;
-      margin-bottom: 2rem;
-    }
-
-    .admin-form { display: flex; flex-direction: column; gap: 1.2rem; }
-    .admin-field { display: flex; flex-direction: column; gap: 0.4rem; }
-    .admin-field label {
-      font-family: 'DM Mono', monospace;
-      font-size: 0.6rem;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--ink-light);
-    }
-    .admin-field input, .admin-field select, .admin-field textarea {
-      border: 1px solid var(--border);
-      background: white;
-      color: var(--ink);
-      padding: 0.75rem 1rem;
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 1rem;
-      font-weight: 300;
-      outline: none;
-      cursor: text;
-    }
-    .admin-field input:focus, .admin-field select:focus { border-color: var(--terra); }
-
-    .admin-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-
-    .file-upload-area {
-      border: 2px dashed var(--border);
-      padding: 2rem;
+    .cart-empty-msg {
       text-align: center;
-      cursor: none;
-      transition: border-color 0.2s;
-      position: relative;
-    }
-    .file-upload-area:hover { border-color: var(--terra); }
-    .file-upload-area input[type="file"] {
-      position: absolute; inset: 0;
-      opacity: 0;
-      cursor: none;
-    }
-    .upload-label {
       font-family: 'DM Mono', monospace;
       font-size: 0.65rem;
       letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-light);
+      padding: 3rem 0;
+    }
+
+    .cart-item {
+      display: flex;
+      gap: 0.8rem;
+      padding: 1rem 0;
+      border-bottom: 1px solid var(--border);
+      align-items: flex-start;
+    }
+    .cart-item-img {
+      width: 60px; height: 60px;
+      object-fit: cover;
+      background: var(--cream);
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+    .cart-item-info { flex: 1; }
+    .cart-item-title { font-size: 0.95rem; margin-bottom: 0.2rem; }
+    .cart-item-price {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--terra);
+    }
+    .cart-item-size {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.55rem;
       color: var(--ink-light);
     }
-    .upload-label span { color: var(--terra); }
-
-    .preview-thumb {
-      width: 80px; height: 80px;
-      object-fit: cover;
-      display: none;
-      margin: 1rem auto 0;
+    .cart-item-del {
+      background: none; border: none;
+      color: var(--ink-light); font-size: 1.2rem;
+      padding: 0 0.3rem;
     }
 
-    .btn-add {
-      background: var(--terra);
-      color: white;
+    .cart-foot {
+      padding: 1rem 1.2rem calc(1rem + var(--safe-bottom));
+      border-top: 1px solid var(--border);
+    }
+    .cart-total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 0.5rem;
+    }
+    .cart-total-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-light);
+    }
+    .cart-total-amt { font-size: 1.5rem; font-weight: 300; color: var(--terra); }
+
+    .cart-note {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.58rem;
+      color: var(--ink-light);
+      margin-bottom: 1rem;
+      line-height: 1.6;
+    }
+    .btn-checkout-full {
+      width: 100%;
+      background: var(--ink);
+      color: var(--cream);
       border: none;
       padding: 1rem;
       font-family: 'DM Mono', monospace;
-      font-size: 0.72rem;
-      letter-spacing: 0.15em;
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
-      cursor: none;
-      transition: background 0.2s;
+      border-radius: 2px;
+      margin-bottom: 0.6rem;
     }
-    .btn-add:hover { background: var(--terra-deep); }
+    .btn-checkout-full:active { background: var(--terra); }
 
-    .admin-list { margin-top: 2rem; border-top: 1px solid var(--border); padding-top: 1.5rem; }
-    .admin-list-title {
+    .pay-icons {
+      display: flex;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+    .pay-icon {
       font-family: 'DM Mono', monospace;
-      font-size: 0.65rem;
+      font-size: 0.55rem;
+      letter-spacing: 0.05em;
+      color: var(--ink-light);
+      background: var(--cream);
+      border: 1px solid var(--border);
+      padding: 0.25rem 0.6rem;
+      border-radius: 2px;
+    }
+
+    /* ── STRIPE SHEET ── */
+    .stripe-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(26,22,18,0.6);
+      z-index: 3000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+    }
+    .stripe-overlay.open { opacity: 1; pointer-events: all; }
+
+    .stripe-sheet {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: white;
+      border-radius: 16px 16px 0 0;
+      z-index: 3001;
+      transform: translateY(100%);
+      transition: transform 0.4s cubic-bezier(.4,0,.2,1);
+      padding: 1rem 1.2rem calc(2rem + var(--safe-bottom));
+      max-height: 95svh;
+      overflow-y: auto;
+    }
+    .stripe-sheet.open { transform: translateY(0); }
+
+    .stripe-drag { width: 36px; height: 4px; background: #e0dbd4; border-radius: 2px; margin: 0 auto 1.2rem; }
+    .stripe-head { margin-bottom: 1.5rem; }
+    .stripe-head h3 { font-size: 1.3rem; font-weight: 300; margin-bottom: 0.2rem; }
+    .stripe-head p {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.62rem;
+      letter-spacing: 0.08em;
+      color: var(--terra);
+      text-transform: uppercase;
+    }
+
+    .apple-btn {
+      width: 100%;
+      background: black;
+      color: white;
+      border: none;
+      padding: 0.95rem;
+      border-radius: 8px;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    .apple-btn:active { opacity: 0.8; }
+    .apple-logo { font-size: 1.1rem; font-weight: 500; font-family: -apple-system, sans-serif; }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      margin: 0.5rem 0 1rem;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.58rem;
+      color: #ccc;
+    }
+    .divider::before, .divider::after { content:''; flex:1; height:1px; background:#e8e4de; }
+
+    .s-field { display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 0.9rem; }
+    .s-field label {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.58rem;
       letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #888;
+    }
+    .s-field input {
+      border: 1px solid #e0dbd4;
+      border-radius: 6px;
+      padding: 0.8rem 1rem;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1rem;
+      outline: none;
+      -webkit-appearance: none;
+    }
+    .s-field input:focus { border-color: var(--terra); }
+    .s-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+
+    .btn-pay-full {
+      width: 100%;
+      background: var(--terra);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 1rem;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-top: 0.5rem;
+    }
+    .btn-pay-full:active { background: var(--terra-deep); }
+
+    .stripe-secure {
+      text-align: center;
+      margin-top: 1rem;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.55rem;
+      color: #bbb;
+      letter-spacing: 0.06em;
+    }
+
+    /* ── ADMIN ── */
+    .admin-fab {
+      position: fixed;
+      bottom: calc(1.5rem + var(--safe-bottom));
+      right: 1.2rem;
+      z-index: 500;
+      background: var(--ink);
+      color: var(--cream);
+      border: none;
+      border-radius: 50px;
+      padding: 0.7rem 1.2rem;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      box-shadow: 0 4px 20px rgba(26,22,18,0.25);
+    }
+    .admin-fab:active { background: var(--terra); }
+
+    .admin-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(26,22,18,0.6);
+      z-index: 4000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+    }
+    .admin-overlay.open { opacity: 1; pointer-events: all; }
+
+    .admin-sheet {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: var(--warm-white);
+      border-radius: 16px 16px 0 0;
+      z-index: 4001;
+      transform: translateY(100%);
+      transition: transform 0.4s cubic-bezier(.4,0,.2,1);
+      max-height: 95svh;
+      overflow-y: auto;
+      padding: 1rem 1.2rem calc(2rem + var(--safe-bottom));
+    }
+    .admin-sheet.open { transform: translateY(0); }
+
+    .admin-drag { width: 36px; height: 4px; background: var(--border); border-radius: 2px; margin: 0 auto 1.2rem; }
+    .admin-head { margin-bottom: 1.5rem; }
+    .admin-head h3 { font-size: 1.4rem; font-weight: 300; margin-bottom: 0.2rem; }
+    .admin-head p {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.1em;
+      color: var(--terra);
+      text-transform: uppercase;
+    }
+
+    .a-field { display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 0.9rem; }
+    .a-field label {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.58rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-light);
+    }
+    .a-field input, .a-field select {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.8rem 1rem;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1rem;
+      background: white;
+      outline: none;
+      -webkit-appearance: none;
+    }
+    .a-field input:focus, .a-field select:focus { border-color: var(--terra); }
+    .a-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+
+    .upload-zone {
+      border: 2px dashed var(--border);
+      border-radius: 8px;
+      padding: 1.5rem;
+      text-align: center;
+      position: relative;
+      margin-bottom: 0.9rem;
+    }
+    .upload-zone input[type="file"] {
+      position: absolute; inset: 0;
+      opacity: 0; width: 100%; height: 100%;
+    }
+    .upload-zone p {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.62rem;
+      color: var(--ink-light);
+      letter-spacing: 0.08em;
+    }
+    .upload-zone span { color: var(--terra); }
+    .upload-preview { width: 70px; height: 70px; object-fit: cover; border-radius: 4px; display: none; margin: 0.8rem auto 0; }
+
+    .btn-add-oeuvre {
+      width: 100%;
+      background: var(--terra);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 1rem;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+    }
+    .btn-add-oeuvre:active { background: var(--terra-deep); }
+
+    .admin-catalog-title {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.62rem;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
       color: var(--terra);
       margin-bottom: 1rem;
+      border-top: 1px solid var(--border);
+      padding-top: 1.2rem;
     }
     .admin-item {
       display: flex;
       align-items: center;
-      gap: 1rem;
+      gap: 0.8rem;
       padding: 0.8rem 0;
       border-bottom: 1px solid var(--border);
     }
-    .admin-item-thumb {
-      width: 50px; height: 50px;
+    .admin-thumb {
+      width: 48px; height: 48px;
       object-fit: cover;
       background: var(--cream);
+      border-radius: 4px;
       flex-shrink: 0;
     }
     .admin-item-info { flex: 1; }
-    .admin-item-name { font-size: 0.95rem; margin-bottom: 0.2rem; }
+    .admin-item-name { font-size: 0.92rem; margin-bottom: 0.15rem; }
     .admin-item-price {
       font-family: 'DM Mono', monospace;
-      font-size: 0.62rem;
+      font-size: 0.58rem;
       color: var(--terra);
     }
-    .admin-item-del {
+    .admin-del {
       background: none;
       border: 1px solid var(--border);
       color: var(--ink-light);
       padding: 0.3rem 0.6rem;
       font-family: 'DM Mono', monospace;
-      font-size: 0.6rem;
-      cursor: none;
-      transition: all 0.2s;
+      font-size: 0.55rem;
+      border-radius: 4px;
     }
-    .admin-item-del:hover { background: #c0392b; color: white; border-color: #c0392b; }
+    .admin-del:active { background: #c0392b; color: white; border-color: #c0392b; }
 
-    /* CART MODAL */
-    .cart-panel {
-      position: fixed;
-      top: 0; right: -420px;
-      width: 420px;
-      height: 100vh;
-      background: var(--warm-white);
-      z-index: 3000;
-      padding: 2rem;
-      transition: right 0.4s cubic-bezier(.4,0,.2,1);
-      overflow-y: auto;
-      border-left: 1px solid var(--border);
-      box-shadow: -8px 0 40px rgba(26,22,18,0.12);
-    }
-    .cart-panel.open { right: 0; }
-
-    .cart-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 2rem;
-      padding-bottom: 1rem;
-      border-bottom: 1px solid var(--border);
-    }
-    .cart-title { font-size: 1.4rem; font-weight: 300; }
-    .cart-close-btn {
-      background: none; border: none;
-      font-size: 1.5rem;
-      cursor: none;
-      color: var(--ink-light);
-    }
-
-    .cart-items { flex: 1; }
-    .cart-item {
-      display: flex;
-      gap: 1rem;
-      padding: 1rem 0;
-      border-bottom: 1px solid var(--border);
-    }
-    .cart-item-img {
-      width: 70px; height: 70px;
-      object-fit: cover;
-      background: var(--cream);
-      flex-shrink: 0;
-    }
-    .cart-item-info { flex: 1; }
-    .cart-item-title { font-size: 0.95rem; margin-bottom: 0.2rem; }
-    .cart-item-price { font-family: 'DM Mono', monospace; font-size: 0.7rem; color: var(--terra); }
-    .cart-item-remove {
-      background: none; border: none;
-      color: var(--ink-light);
-      font-size: 1.1rem;
-      cursor: none;
-      align-self: flex-start;
-    }
-
-    .cart-empty {
-      text-align: center;
-      font-family: 'DM Mono', monospace;
-      font-size: 0.7rem;
-      letter-spacing: 0.1em;
-      color: var(--ink-light);
-      padding: 3rem 0;
-      text-transform: uppercase;
-    }
-
-    .cart-footer {
-      margin-top: 2rem;
-      padding-top: 1.5rem;
-      border-top: 1px solid var(--border);
-    }
-    .cart-total {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      margin-bottom: 1.5rem;
-    }
-    .cart-total-label {
-      font-family: 'DM Mono', monospace;
-      font-size: 0.65rem;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--ink-light);
-    }
-    .cart-total-amount { font-size: 1.6rem; font-weight: 300; color: var(--terra); }
-
-    .checkout-note {
-      font-family: 'DM Mono', monospace;
-      font-size: 0.62rem;
-      letter-spacing: 0.05em;
-      color: var(--ink-light);
-      text-align: center;
-      margin-bottom: 1rem;
-    }
-    .checkout-note strong { color: var(--ink); }
-
-    .btn-checkout {
-      width: 100%;
-      background: var(--ink);
-      color: var(--cream);
-      border: none;
-      padding: 1.1rem;
-      font-family: 'DM Mono', monospace;
-      font-size: 0.72rem;
-      letter-spacing: 0.15em;
-      text-transform: uppercase;
-      cursor: none;
-      transition: background 0.2s;
-      margin-bottom: 0.7rem;
-    }
-    .btn-checkout:hover { background: var(--terra); }
-
-    .payment-icons {
-      display: flex;
-      justify-content: center;
-      gap: 0.5rem;
-      margin-top: 0.5rem;
-    }
-    .pay-icon {
-      background: var(--cream);
-      border: 1px solid var(--border);
-      padding: 0.3rem 0.7rem;
-      font-family: 'DM Mono', monospace;
-      font-size: 0.58rem;
-      letter-spacing: 0.05em;
-      color: var(--ink-light);
-    }
-
-    /* STRIPE MODAL */
-    .stripe-modal {
-      position: fixed;
-      inset: 0;
-      z-index: 6000;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      background: rgba(26,22,18,0.8);
-      backdrop-filter: blur(4px);
-    }
-    .stripe-modal.open { display: flex; }
-    .stripe-box {
-      background: white;
-      width: min(500px, 95vw);
-      padding: 2.5rem;
-      position: relative;
-    }
-    .stripe-title {
-      font-size: 1.4rem;
-      font-weight: 300;
-      margin-bottom: 0.5rem;
-    }
-    .stripe-subtitle {
-      font-family: 'DM Mono', monospace;
-      font-size: 0.62rem;
-      letter-spacing: 0.1em;
-      color: var(--terra);
-      text-transform: uppercase;
-      margin-bottom: 2rem;
-    }
-    .stripe-close {
-      position: absolute;
-      top: 1rem; right: 1rem;
-      background: none; border: none;
-      font-size: 1.3rem;
-      cursor: none;
-      color: var(--ink-light);
-    }
-    .stripe-field {
-      display: flex;
-      flex-direction: column;
-      gap: 0.4rem;
-      margin-bottom: 1rem;
-    }
-    .stripe-field label {
-      font-family: 'DM Mono', monospace;
-      font-size: 0.6rem;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--ink-light);
-    }
-    .stripe-field input {
-      border: 1px solid #e0dbd4;
-      padding: 0.75rem 1rem;
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 1rem;
-      outline: none;
-      cursor: text;
-    }
-    .stripe-field input:focus { border-color: var(--terra); }
-    .stripe-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-    .apple-pay-btn {
-      width: 100%;
-      background: black;
-      color: white;
-      border: none;
-      padding: 0.9rem;
-      font-size: 1.1rem;
-      cursor: none;
-      margin-bottom: 1rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.5rem;
-      transition: opacity 0.2s;
-    }
-    .apple-pay-btn:hover { opacity: 0.85; }
-    .apple-pay-logo { font-size: 1.2rem; font-weight: 600; }
-    .divider {
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-      margin: 1rem 0;
-      font-family: 'DM Mono', monospace;
-      font-size: 0.6rem;
-      color: #ccc;
-    }
-    .divider::before, .divider::after {
-      content: ''; flex: 1;
-      height: 1px;
-      background: #e0dbd4;
-    }
-    .btn-pay {
-      width: 100%;
-      background: var(--terra);
-      color: white;
-      border: none;
-      padding: 1rem;
-      font-family: 'DM Mono', monospace;
-      font-size: 0.72rem;
-      letter-spacing: 0.15em;
-      text-transform: uppercase;
-      cursor: none;
-      transition: background 0.2s;
-    }
-    .btn-pay:hover { background: var(--terra-deep); }
-    .stripe-secure {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.5rem;
-      margin-top: 1rem;
-      font-family: 'DM Mono', monospace;
-      font-size: 0.58rem;
-      letter-spacing: 0.08em;
-      color: #aaa;
-    }
-
-    /* TOAST */
+    /* ── TOAST ── */
     .toast {
       position: fixed;
-      bottom: 5rem; left: 50%;
-      transform: translateX(-50%) translateY(20px);
+      bottom: calc(5rem + var(--safe-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(10px);
       background: var(--ink);
       color: var(--cream);
-      padding: 0.8rem 2rem;
+      padding: 0.7rem 1.5rem;
       font-family: 'DM Mono', monospace;
-      font-size: 0.65rem;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      z-index: 9000;
+      font-size: 0.62rem;
+      letter-spacing: 0.08em;
+      border-radius: 50px;
+      z-index: 9999;
       opacity: 0;
       transition: all 0.3s;
+      white-space: nowrap;
       pointer-events: none;
     }
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    /* ANIMATIONS */
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(20px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes fadeIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
-    }
-
-    /* RESPONSIVE */
-    @media (max-width: 900px) {
-      .hero { grid-template-columns: 1fr; }
-      .hero-right { height: 50vh; }
-      #artiste { grid-template-columns: 1fr; }
-      .contact-grid { grid-template-columns: 1fr; }
-      nav { padding: 1rem 1.5rem; }
-      #boutique { padding: 4rem 1.5rem; }
-      #artiste { padding: 4rem 1.5rem; }
-      #contact { padding: 4rem 1.5rem; }
-      footer { padding: 1.5rem; flex-direction: column; gap: 0.5rem; }
-      .cart-panel { width: 100%; right: -100%; }
+    /* ── DESKTOP OVERRIDE ── */
+    @media (min-width: 768px) {
+      .hero { flex-direction: row; min-height: 100vh; }
+      .hero-images { grid-template-columns: 2fr 1fr; min-height: auto; flex: 1; }
+      .hero-text { flex: 0 0 45%; padding: 6rem 3rem; display: flex; flex-direction: column; justify-content: center; }
+      .hero-title { font-size: 3.5rem; }
+      .paintings-grid { grid-template-columns: repeat(3, 1fr); }
+      #boutique, #artiste, #expositions { padding: 5rem 3rem; }
+      #contact { padding: 5rem 3rem; }
+      .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; }
+      .about-portrait { margin-bottom: 0; }
     }
   </style>
 </head>
 <body>
 
-<div class="cursor" id="cursor"></div>
-
 <!-- NAV -->
 <nav>
-  <a href="#" class="nav-logo">Béatrice <span>Sastre</span></a>
-  <ul class="nav-links">
-    <li><a href="#boutique">Boutique</a></li>
-    <li><a href="#artiste">L'Artiste</a></li>
-    <li><a href="#contact">Contact</a></li>
-  </ul>
-  <button class="cart-btn" onclick="toggleCart()">Panier (<span id="cart-count">0</span>)</button>
+  <a href="#" class="nav-logo">B. <span>Sastre</span></a>
+  <div class="nav-right">
+    <button class="cart-btn" onclick="openCart()">Panier (<span id="cart-count">0</span>)</button>
+    <button class="nav-menu-btn" onclick="toggleMenu()" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
 </nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobile-menu">
+  <button class="menu-close" onclick="toggleMenu()">×</button>
+  <a href="#boutique" onclick="toggleMenu()">Boutique</a>
+  <a href="#expositions" onclick="toggleMenu()">Expositions</a>
+  <a href="#artiste" onclick="toggleMenu()">L'Artiste</a>
+  <a href="#contact" onclick="toggleMenu()">Contact</a>
+</div>
 
 <!-- HERO -->
 <section class="hero">
-  <div class="hero-left">
-    <p class="hero-tag">Peinture abstraite originale — Rouen</p>
-    <h1 class="hero-title">
-      L'abstrait<br />
-      <em>comme langage.</em>
-    </h1>
-    <p class="hero-desc">
-      Chaque toile est une conversation entre la matière, la couleur et l'émotion. Des oeuvres originales, uniques, à posséder.
-    </p>
+  <div class="hero-images">
+    <div class="hero-img-cell"><div class="hero-color c1"></div></div>
+    <div class="hero-img-cell"><div class="hero-color c2"></div></div>
+    <div class="hero-img-cell"><div class="hero-color c3"></div></div>
+  </div>
+  <div class="hero-text">
+    <p class="hero-tag">Peintures originales — Normandie</p>
+    <h1 class="hero-title">L'abstrait<br /><em>comme langage.</em></h1>
+    <p class="hero-desc">Oeuvres uniques, signées. Récupération à domicile. À partir de 350 €.</p>
     <div class="hero-cta">
       <a href="#boutique" class="btn-primary">Voir les oeuvres</a>
-      <a href="#artiste" class="btn-secondary">L'artiste</a>
+      <a href="#contact" class="btn-ghost">Contact</a>
     </div>
-  </div>
-  <div class="hero-right">
-    <div class="hero-mosaic">
-      <div class="hero-mosaic-cell">
-        <div class="placeholder-art art-1"></div>
-      </div>
-      <div class="hero-mosaic-cell">
-        <div class="placeholder-art art-2"></div>
-      </div>
-      <div class="hero-mosaic-cell">
-        <div class="placeholder-art art-3"></div>
-      </div>
-    </div>
-  </div>
-  <div class="hero-scroll-hint">
-    <div class="scroll-line"></div>
-    <span>Découvrir</span>
   </div>
 </section>
 
 <!-- BOUTIQUE -->
 <section id="boutique">
-  <div class="section-header">
-    <span class="section-num">01</span>
-    <h2 class="section-title">Les <em>oeuvres</em></h2>
+  <p class="section-label">01 — Catalogue</p>
+  <h2 class="section-title">Les <em>oeuvres</em></h2>
+  <div class="filter-row">
+    <button class="filter-btn active" onclick="filterPaintings('all',this)">Toutes</button>
+    <button class="filter-btn" onclick="filterPaintings('disponible',this)">Disponibles</button>
+    <button class="filter-btn" onclick="filterPaintings('vendu',this)">Vendues</button>
   </div>
-  <div class="gallery-controls">
-    <button class="filter-btn active" onclick="filterPaintings('all', this)">Toutes</button>
-    <button class="filter-btn" onclick="filterPaintings('disponible', this)">Disponibles</button>
-    <button class="filter-btn" onclick="filterPaintings('vendu', this)">Vendues</button>
-  </div>
-  <div class="paintings-grid" id="paintings-grid">
-    <!-- Injected by JS -->
+  <div class="paintings-grid" id="paintings-grid"></div>
+</section>
+
+<!-- EXPOSITIONS -->
+<section id="expositions">
+  <p class="section-label">02 — Agenda</p>
+  <h2 class="section-title"><em>Expositions</em></h2>
+  <div class="expo-list">
+    <div class="expo-item">
+      <span class="expo-name">Le Carmel</span>
+      <span class="expo-lieu">Bois-Guillaume</span>
+    </div>
+    <div class="expo-item">
+      <span class="expo-name">Salle de la Mairie</span>
+      <span class="expo-lieu">Varengeville-sur-Mer</span>
+    </div>
+    <div class="expo-item">
+      <span class="expo-name">Musée Michel Ciry</span>
+      <span class="expo-lieu">Pourville-sur-Mer</span>
+    </div>
   </div>
 </section>
 
 <!-- ARTISTE -->
 <section id="artiste">
-  <div class="about-portrait">
-    <div class="portrait-placeholder">
-      Portrait de l'artiste<br />
-      <span style="color:var(--terra);font-size:0.55rem;">Photo à ajouter</span>
+  <p class="section-label">03 — Biographie</p>
+  <h2 class="section-title">L'<em>artiste</em></h2>
+  <div class="about-grid">
+    <div class="about-portrait">
+      <div class="portrait-placeholder">Photo de l'artiste<br /><span style="color:var(--terra)">À ajouter</span></div>
     </div>
-  </div>
-  <div class="about-text">
-    <div class="section-header">
-      <span class="section-num">02</span>
-      <h2 class="section-title">L'<em>artiste</em></h2>
-    </div>
-    <p class="about-body">
-      <strong>Béatrice Sastre</strong> est une créatrice rouennaise dont le travail traverse les frontières entre art décoratif et peinture abstraite. Reconnue d'abord pour ses objets — lampes, textiles, céramiques — elle transpose aujourd'hui la même sensibilité sur la toile.
-    </p>
-    <p class="about-body">
-      Ses oeuvres abstraites jouent avec les matières, les textures et des gammes chromatiques intenses. Chaque pièce est unique, signée, et accompagnée d'un certificat d'authenticité.
-    </p>
-    <div class="about-facts">
-      <div class="fact-item">
-        <p class="fact-label">Localisation</p>
-        <p class="fact-value">Rouen, Normandie</p>
-      </div>
-      <div class="fact-item">
-        <p class="fact-label">Médium</p>
-        <p class="fact-value">Acrylique, huile, mixte</p>
-      </div>
-      <div class="fact-item">
-        <p class="fact-label">Expositions</p>
-        <p class="fact-value">Galerie MOA, Rouen</p>
-      </div>
-      <div class="fact-item">
-        <p class="fact-label">Prix</p>
-        <p class="fact-value">A partir de 480 €</p>
+    <div>
+      <p class="about-body"><strong>Béatrice Sastre</strong> est une artiste peintre normande dont le travail explore l'abstraction à travers la couleur, la matière et le geste. Créatrice reconnue pour ses objets décoratifs, elle transpose la même sensibilité sur la toile.</p>
+      <p class="about-body">Ses oeuvres abstraites ont été exposées à Rouen et en Normandie. Chaque pièce est unique, signée, et peut être récupérée directement à son domicile.</p>
+      <div class="about-facts">
+        <div class="fact-item">
+          <p class="fact-label">Localisation</p>
+          <p class="fact-value">St Martin du Vivier, Normandie</p>
+        </div>
+        <div class="fact-item">
+          <p class="fact-label">Prix</p>
+          <p class="fact-value">À partir de 350 €</p>
+        </div>
+        <div class="fact-item">
+          <p class="fact-label">Livraison</p>
+          <p class="fact-value">Récupération à domicile</p>
+        </div>
+        <div class="fact-item">
+          <p class="fact-label">Paiement</p>
+          <p class="fact-value">CB, Apple Pay, Virement</p>
+        </div>
       </div>
     </div>
   </div>
@@ -1172,243 +1019,213 @@
 
 <!-- CONTACT -->
 <section id="contact">
-  <div class="section-header">
-    <span class="section-num">03</span>
-    <h2 class="section-title">Prendre <em>contact</em></h2>
+  <p class="section-label">04 — Contact</p>
+  <h2 class="section-title">Prendre <em>contact</em></h2>
+  <div class="contact-direct">
+    <p>Pour toute question sur une oeuvre, une commande sur mesure, ou une exposition.</p>
+    <a class="contact-link" href="mailto:sastrebeatrice@gmail.com">
+      <div>
+        <span class="contact-link-label">Email</span>
+        <span class="contact-link-val">sastrebeatrice@gmail.com</span>
+      </div>
+    </a>
+    <a class="contact-link" href="tel:+33660497802">
+      <div>
+        <span class="contact-link-label">Téléphone</span>
+        <span class="contact-link-val">06 60 49 78 02</span>
+      </div>
+    </a>
+    <a class="contact-link" href="https://instagram.com/beatrice.sastre" target="_blank">
+      <div>
+        <span class="contact-link-label">Instagram</span>
+        <span class="contact-link-val">@beatrice.sastre</span>
+      </div>
+    </a>
   </div>
-  <div class="contact-grid">
-    <div class="contact-info">
-      <p>Pour toute question sur une oeuvre, une commande sur mesure, ou une exposition, n'hésitez pas à écrire directement.</p>
-      <p class="contact-detail">beatrice.sastre@email.com</p>
-      <p class="contact-detail">06 60 49 78 02</p>
-      <p class="contact-detail">St Martin du Vivier — Normandie</p>
-    </div>
-    <form class="contact-form" onsubmit="handleContact(event)">
-      <div class="form-row">
-        <div class="form-field">
-          <label>Prénom</label>
-          <input type="text" placeholder="Marie" required />
-        </div>
-        <div class="form-field">
-          <label>Nom</label>
-          <input type="text" placeholder="Dupont" required />
-        </div>
-      </div>
-      <div class="form-field">
-        <label>Email</label>
-        <input type="email" placeholder="marie@email.com" required />
-      </div>
-      <div class="form-field">
-        <label>Message</label>
-        <textarea placeholder="Bonjour Béatrice, je suis intéressé(e) par..." required></textarea>
-      </div>
-      <button type="submit" class="btn-contact">Envoyer</button>
-    </form>
-  </div>
+  <p class="contact-note">
+    Oeuvres originales · Signées · Certificat d'authenticité<br />
+    Récupération à domicile — St Martin du Vivier
+  </p>
 </section>
 
 <footer>
-  <span>© 2025 Béatrice Sastre — Tous droits réservés</span>
-  <span>Paiement sécurisé · Stripe · Apple Pay</span>
+  © 2025 Béatrice Sastre — Tous droits réservés<br />
+  Paiement sécurisé · Stripe · Apple Pay
 </footer>
 
-<!-- ADMIN TOGGLE -->
-<button class="admin-toggle" onclick="toggleAdmin()">+ Ajouter une oeuvre</button>
+<!-- ADMIN FAB -->
+<button class="admin-fab" onclick="openAdmin()">+ Oeuvre</button>
 
-<!-- ADMIN PANEL -->
-<div class="admin-panel" id="admin-panel">
-  <div class="admin-box">
-    <button class="admin-close" onclick="toggleAdmin()">×</button>
-    <h2 class="admin-title">Gestion des oeuvres</h2>
-    <p class="admin-subtitle">Espace artiste — Béatrice Sastre</p>
-    <form class="admin-form" onsubmit="addPainting(event)">
-      <div class="admin-field">
-        <label>Titre de l'oeuvre *</label>
-        <input type="text" id="p-title" placeholder="ex: Composition en Rouge, 2024" required />
-      </div>
-      <div class="admin-row">
-        <div class="admin-field">
-          <label>Prix (€) *</label>
-          <input type="number" id="p-price" placeholder="980" min="0" required />
-        </div>
-        <div class="admin-field">
-          <label>Statut</label>
-          <select id="p-status">
-            <option value="disponible">Disponible</option>
-            <option value="vendu">Vendu</option>
-          </select>
-        </div>
-      </div>
-      <div class="admin-row">
-        <div class="admin-field">
-          <label>Dimensions</label>
-          <input type="text" id="p-size" placeholder="80 × 100 cm" />
-        </div>
-        <div class="admin-field">
-          <label>Technique</label>
-          <input type="text" id="p-technique" placeholder="Acrylique sur toile" />
-        </div>
-      </div>
-      <div class="admin-field">
-        <label>Photo de l'oeuvre</label>
-        <div class="file-upload-area" id="upload-area">
-          <input type="file" id="p-image" accept="image/*" onchange="previewImage(this)" />
-          <p class="upload-label">Glissez une photo ou <span>cliquez pour parcourir</span></p>
-          <img class="preview-thumb" id="preview-thumb" src="" alt="" />
-        </div>
-      </div>
-      <button type="submit" class="btn-add">Ajouter l'oeuvre</button>
-    </form>
-
-    <div class="admin-list" id="admin-list">
-      <p class="admin-list-title">Oeuvres en catalogue</p>
-      <div id="admin-items"></div>
-    </div>
+<!-- CART -->
+<div class="cart-overlay" id="cart-overlay" onclick="closeCart()"></div>
+<div class="cart-drawer" id="cart-drawer">
+  <div class="cart-drag"></div>
+  <div class="cart-head">
+    <span class="cart-head-title">Mon panier</span>
+    <button class="cart-close" onclick="closeCart()">×</button>
   </div>
-</div>
-
-<!-- CART PANEL -->
-<div class="cart-panel" id="cart-panel">
-  <div class="cart-header">
-    <span class="cart-title">Panier</span>
-    <button class="cart-close-btn" onclick="toggleCart()">×</button>
-  </div>
-  <div id="cart-items-list"></div>
-  <div class="cart-footer" id="cart-footer" style="display:none">
-    <div class="cart-total">
+  <div class="cart-body" id="cart-body"></div>
+  <div class="cart-foot" id="cart-foot" style="display:none">
+    <div class="cart-total-row">
       <span class="cart-total-label">Total</span>
-      <span class="cart-total-amount" id="cart-total-amount">0 €</span>
+      <span class="cart-total-amt" id="cart-total"></span>
     </div>
-    <p class="checkout-note">Paiement sécurisé par <strong>Stripe</strong>. Oeuvres originales — livraison soignée.</p>
-    <button class="btn-checkout" onclick="openStripe()">Passer commande</button>
-    <div class="payment-icons">
+    <p class="cart-note">Récupération à domicile — St Martin du Vivier.<br />Béatrice vous contacte pour convenir d'un rendez-vous.</p>
+    <button class="btn-checkout-full" onclick="openStripe()">Commander</button>
+    <div class="pay-icons">
       <span class="pay-icon">Apple Pay</span>
       <span class="pay-icon">Visa</span>
       <span class="pay-icon">Mastercard</span>
-      <span class="pay-icon">CB</span>
     </div>
   </div>
 </div>
 
-<!-- STRIPE PAYMENT MODAL -->
-<div class="stripe-modal" id="stripe-modal">
-  <div class="stripe-box">
-    <button class="stripe-close" onclick="closeStripe()">×</button>
-    <h2 class="stripe-title">Finaliser l'achat</h2>
-    <p class="stripe-subtitle">Paiement sécurisé — Total : <span id="stripe-total"></span></p>
-
-    <!-- Apple Pay Button -->
-    <button class="apple-pay-btn" onclick="simulateApplePay()">
-      <span class="apple-pay-logo"></span>
-      <span>Payer avec Apple Pay</span>
-    </button>
-
-    <div class="divider">ou payer par carte</div>
-
-    <div class="stripe-field">
-      <label>Nom sur la carte</label>
-      <input type="text" placeholder="Marie Dupont" />
+<!-- STRIPE -->
+<div class="stripe-overlay" id="stripe-overlay" onclick="closeStripe()"></div>
+<div class="stripe-sheet" id="stripe-sheet">
+  <div class="stripe-drag"></div>
+  <div class="stripe-head">
+    <h3>Finaliser la commande</h3>
+    <p>Total : <span id="stripe-total-amt"></span></p>
+  </div>
+  <button class="apple-btn" onclick="simulateApplePay()">
+    <span class="apple-logo"></span>
+    <span>Payer avec Apple Pay</span>
+  </button>
+  <div class="divider">ou par carte</div>
+  <div class="s-field">
+    <label>Nom sur la carte</label>
+    <input type="text" placeholder="Marie Dupont" inputmode="text" />
+  </div>
+  <div class="s-field">
+    <label>Numéro de carte</label>
+    <input type="tel" placeholder="1234 5678 9012 3456" maxlength="19" inputmode="numeric" oninput="fmtCard(this)" />
+  </div>
+  <div class="s-row">
+    <div class="s-field">
+      <label>Expiration</label>
+      <input type="tel" placeholder="MM/AA" maxlength="5" inputmode="numeric" oninput="fmtExp(this)" />
     </div>
-    <div class="stripe-field">
-      <label>Numéro de carte</label>
-      <input type="text" placeholder="1234 5678 9012 3456" maxlength="19" oninput="formatCard(this)" />
-    </div>
-    <div class="stripe-row">
-      <div class="stripe-field">
-        <label>Expiration</label>
-        <input type="text" placeholder="MM/AA" maxlength="5" oninput="formatExp(this)" />
-      </div>
-      <div class="stripe-field">
-        <label>CVV</label>
-        <input type="text" placeholder="123" maxlength="3" />
-      </div>
-    </div>
-    <div class="stripe-field">
-      <label>Email de confirmation</label>
-      <input type="email" placeholder="vous@email.com" />
-    </div>
-    <button class="btn-pay" onclick="simulatePay()">Confirmer et payer</button>
-    <div class="stripe-secure">
-      <span>🔒</span>
-      <span>Paiement chiffré SSL — Propulsé par Stripe</span>
+    <div class="s-field">
+      <label>CVV</label>
+      <input type="tel" placeholder="123" maxlength="3" inputmode="numeric" />
     </div>
   </div>
+  <div class="s-field">
+    <label>Email de confirmation</label>
+    <input type="email" placeholder="vous@email.com" inputmode="email" />
+  </div>
+  <button class="btn-pay-full" onclick="simulatePay()">Confirmer et payer</button>
+  <p class="stripe-secure">🔒 Paiement chiffré SSL — Propulsé par Stripe</p>
+</div>
+
+<!-- ADMIN -->
+<div class="admin-overlay" id="admin-overlay" onclick="closeAdmin()"></div>
+<div class="admin-sheet" id="admin-sheet">
+  <div class="admin-drag"></div>
+  <div class="admin-head">
+    <h3>Ajouter une oeuvre</h3>
+    <p>Espace artiste — Béatrice Sastre</p>
+  </div>
+  <form onsubmit="addPainting(event)">
+    <div class="a-field">
+      <label>Titre de l'oeuvre *</label>
+      <input type="text" id="p-title" placeholder="ex: Composition Ocre, 2024" required />
+    </div>
+    <div class="a-row">
+      <div class="a-field">
+        <label>Prix (€) *</label>
+        <input type="number" id="p-price" placeholder="480" min="350" required inputmode="numeric" />
+      </div>
+      <div class="a-field">
+        <label>Statut</label>
+        <select id="p-status">
+          <option value="disponible">Disponible</option>
+          <option value="vendu">Vendu</option>
+        </select>
+      </div>
+    </div>
+    <div class="a-row">
+      <div class="a-field">
+        <label>Dimensions</label>
+        <input type="text" id="p-size" placeholder="80 × 100 cm" />
+      </div>
+      <div class="a-field">
+        <label>Technique</label>
+        <input type="text" id="p-technique" placeholder="Acrylique" />
+      </div>
+    </div>
+    <div class="upload-zone">
+      <input type="file" id="p-image" accept="image/*" onchange="previewImg(this)" />
+      <p>Appuyer pour ajouter une <span>photo</span></p>
+      <img class="upload-preview" id="p-preview" src="" alt="" />
+    </div>
+    <button type="submit" class="btn-add-oeuvre">Ajouter au catalogue</button>
+  </form>
+  <p class="admin-catalog-title">Catalogue actuel</p>
+  <div id="admin-list"></div>
 </div>
 
 <!-- TOAST -->
 <div class="toast" id="toast"></div>
 
 <script>
-  // CURSOR
-  const cursor = document.getElementById('cursor');
-  document.addEventListener('mousemove', e => {
-    cursor.style.left = e.clientX + 'px';
-    cursor.style.top = e.clientY + 'px';
-  });
-  document.querySelectorAll('a,button,.painting-card,.filter-btn,.admin-toggle').forEach(el => {
-    el.addEventListener('mouseenter', () => cursor.classList.add('expanded'));
-    el.addEventListener('mouseleave', () => cursor.classList.remove('expanded'));
-  });
-
   // DATA
-  let paintings = JSON.parse(localStorage.getItem('bs-paintings') || '[]');
-  let cart = [];
+  const PALETTE = [
+    'linear-gradient(135deg,#c4763a,#8b4e1e 50%,#d4956a)',
+    'linear-gradient(160deg,#4a6b5a,#7a8c6e 60%,#3d5c4a)',
+    'linear-gradient(45deg,#c9897a,#8c4f45 60%,#d4a898)',
+    'linear-gradient(200deg,#4a6080,#7a9ab0 50%,#2d4560)',
+    'linear-gradient(110deg,#a03020,#c05040 50%,#703020)',
+    'linear-gradient(170deg,#7a6b4a,#a08c60 60%,#5a4a30)',
+  ];
 
-  // Default sample paintings if empty
-  if (paintings.length === 0) {
+  let paintings = JSON.parse(localStorage.getItem('bs-paintings') || 'null');
+  if (!paintings) {
     paintings = [
-      { id: 1, title: 'Ocre et Ombre', price: 980, status: 'disponible', size: '80 × 100 cm', technique: 'Acrylique sur toile', image: null, color: 'linear-gradient(135deg,#c4763a 0%,#8b4e1e 50%,#d4956a 100%)' },
-      { id: 2, title: 'Forêt Intérieure', price: 1200, status: 'disponible', size: '100 × 120 cm', technique: 'Huile sur toile', image: null, color: 'linear-gradient(160deg,#4a6b5a 0%,#7a8c6e 60%,#3d5c4a 100%)' },
-      { id: 3, title: 'Corps du Soir', price: 750, status: 'vendu', size: '60 × 80 cm', technique: 'Acrylique mixte', image: null, color: 'linear-gradient(45deg,#c9897a 0%,#8c4f45 60%,#d4a898 100%)' },
-      { id: 4, title: 'Marée Haute', price: 1450, status: 'disponible', size: '120 × 150 cm', technique: 'Huile sur toile', image: null, color: 'linear-gradient(200deg,#4a6080 0%,#7a9ab0 50%,#2d4560 100%)' },
-      { id: 5, title: 'Terres Rouges', price: 880, status: 'disponible', size: '70 × 90 cm', technique: 'Acrylique sur toile', image: null, color: 'linear-gradient(110deg,#a03020 0%,#c05040 50%,#703020 100%)' },
+      { id:1, title:'Ocre et Ombre', price:980, status:'disponible', size:'80×100 cm', technique:'Acrylique', image:null, color:PALETTE[0] },
+      { id:2, title:'Forêt Intérieure', price:1200, status:'disponible', size:'100×120 cm', technique:'Huile', image:null, color:PALETTE[1] },
+      { id:3, title:'Corps du Soir', price:750, status:'vendu', size:'60×80 cm', technique:'Mixte', image:null, color:PALETTE[2] },
+      { id:4, title:'Marée Haute', price:1450, status:'disponible', size:'120×150 cm', technique:'Huile', image:null, color:PALETTE[3] },
+      { id:5, title:'Terres Rouges', price:880, status:'disponible', size:'70×90 cm', technique:'Acrylique', image:null, color:PALETTE[4] },
     ];
+    savePaintings();
   }
 
+  let cart = [];
   let currentFilter = 'all';
 
-  function savePaintings() {
-    localStorage.setItem('bs-paintings', JSON.stringify(paintings));
-  }
+  function savePaintings() { localStorage.setItem('bs-paintings', JSON.stringify(paintings)); }
+  function fmt(p) { return new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR',minimumFractionDigits:0}).format(p); }
 
+  // GALLERY
   function renderGallery() {
     const grid = document.getElementById('paintings-grid');
-    const filtered = currentFilter === 'all' ? paintings : paintings.filter(p => p.status === currentFilter);
-    grid.innerHTML = filtered.map((p, i) => `
-      <div class="painting-card" style="transition-delay:${i * 0.07}s" data-id="${p.id}">
+    const list = currentFilter === 'all' ? paintings : paintings.filter(p => p.status === currentFilter);
+    grid.innerHTML = list.map((p, i) => `
+      <div class="painting-card" style="transition-delay:${i*0.06}s">
         <div class="painting-img-wrap">
-          ${p.image
-            ? `<img src="${p.image}" alt="${p.title}" />`
-            : `<div class="painting-placeholder" style="background:${p.color || '#c4763a22'}"></div>`
-          }
-          <div class="painting-overlay">
-            ${p.status === 'disponible'
-              ? `<button class="overlay-btn" onclick="addToCart(${p.id})">Ajouter au panier</button>`
-              : `<button class="overlay-btn" style="cursor:default;opacity:0.6">Oeuvre vendue</button>`
-            }
-          </div>
-          ${p.status === 'vendu' ? '<span class="sold-badge">Vendu</span>' : ''}
+          ${p.image ? `<img src="${p.image}" alt="${p.title}" />` : `<div class="painting-placeholder" style="background:${p.color}"></div>`}
+          ${p.status === 'vendu' ? '<span class="sold-badge">Vendu</span>' : `
+            <div class="add-overlay">
+              <button onclick="addToCart(${p.id})">+ Panier</button>
+            </div>
+          `}
         </div>
         <div class="painting-info">
-          <h3 class="painting-title">${p.title}</h3>
-          <p class="painting-meta">${p.technique || ''}${p.size ? ' — ' + p.size : ''}</p>
-          <p class="painting-price">${p.status === 'vendu' ? '<span style="font-size:0.8rem;color:var(--ink-light)">Vendu</span>' : formatPrice(p.price)}</p>
+          <p class="painting-title">${p.title}</p>
+          <p class="painting-meta">${[p.technique, p.size].filter(Boolean).join(' — ')}</p>
+          <p class="painting-price">${p.status === 'vendu' ? '<span style="font-size:0.8rem;color:var(--ink-light)">Vendu</span>' : fmt(p.price)}</p>
         </div>
       </div>
     `).join('');
-
-    // Animate in
     requestAnimationFrame(() => {
-      grid.querySelectorAll('.painting-card').forEach(card => {
-        setTimeout(() => card.classList.add('visible'), 50);
-      });
+      grid.querySelectorAll('.painting-card').forEach(c => setTimeout(() => c.classList.add('visible'), 30));
     });
   }
 
-  function formatPrice(p) { return new Intl.NumberFormat('fr-FR', {style:'currency',currency:'EUR',minimumFractionDigits:0}).format(p); }
-
-  function filterPaintings(filter, btn) {
-    currentFilter = filter;
+  function filterPaintings(f, btn) {
+    currentFilter = f;
     document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     renderGallery();
@@ -1418,210 +1235,171 @@
   function addToCart(id) {
     const p = paintings.find(x => x.id === id);
     if (!p || p.status === 'vendu') return;
-    if (cart.find(x => x.id === id)) { showToast('Déjà dans le panier'); return; }
+    if (cart.find(x => x.id === id)) { toast('Déjà dans le panier'); return; }
     cart.push(p);
-    updateCartCount();
+    updateCount();
     renderCart();
-    showToast(`"${p.title}" ajouté au panier`);
+    toast(`"${p.title}" ajouté`);
   }
 
   function removeFromCart(id) {
     cart = cart.filter(x => x.id !== id);
-    updateCartCount();
+    updateCount();
     renderCart();
   }
 
-  function updateCartCount() {
-    document.getElementById('cart-count').textContent = cart.length;
-  }
+  function updateCount() { document.getElementById('cart-count').textContent = cart.length; }
 
-  function cartTotal() { return cart.reduce((s, p) => s + p.price, 0); }
+  function totalCart() { return cart.reduce((s,p) => s + p.price, 0); }
 
   function renderCart() {
-    const list = document.getElementById('cart-items-list');
-    const footer = document.getElementById('cart-footer');
-    if (cart.length === 0) {
-      list.innerHTML = '<div class="cart-empty">Votre panier est vide</div>';
-      footer.style.display = 'none';
+    const body = document.getElementById('cart-body');
+    const foot = document.getElementById('cart-foot');
+    if (!cart.length) {
+      body.innerHTML = '<div class="cart-empty-msg">Votre panier est vide</div>';
+      foot.style.display = 'none';
       return;
     }
-    footer.style.display = 'block';
-    list.innerHTML = cart.map(p => `
+    foot.style.display = 'block';
+    body.innerHTML = cart.map(p => `
       <div class="cart-item">
-        <div class="cart-item-img" style="${p.image ? '' : 'background:' + (p.color || '#c4763a22')}">
-          ${p.image ? `<img src="${p.image}" alt="${p.title}" style="width:100%;height:100%;object-fit:cover" />` : ''}
+        <div class="cart-item-img" style="${p.image ? '' : 'background:'+p.color}">
+          ${p.image ? `<img src="${p.image}" style="width:100%;height:100%;object-fit:cover;border-radius:2px" />` : ''}
         </div>
         <div class="cart-item-info">
           <p class="cart-item-title">${p.title}</p>
-          <p class="cart-item-price">${formatPrice(p.price)}</p>
-          <p style="font-family:'DM Mono',monospace;font-size:0.6rem;color:var(--ink-light)">${p.size || ''}</p>
+          <p class="cart-item-price">${fmt(p.price)}</p>
+          <p class="cart-item-size">${p.size || ''}</p>
         </div>
-        <button class="cart-item-remove" onclick="removeFromCart(${p.id})">×</button>
+        <button class="cart-item-del" onclick="removeFromCart(${p.id})">×</button>
       </div>
     `).join('');
-    document.getElementById('cart-total-amount').textContent = formatPrice(cartTotal());
+    document.getElementById('cart-total').textContent = fmt(totalCart());
   }
 
-  function toggleCart() {
-    document.getElementById('cart-panel').classList.toggle('open');
+  function openCart() {
     renderCart();
+    document.getElementById('cart-overlay').classList.add('open');
+    document.getElementById('cart-drawer').classList.add('open');
+  }
+  function closeCart() {
+    document.getElementById('cart-overlay').classList.remove('open');
+    document.getElementById('cart-drawer').classList.remove('open');
   }
 
   // STRIPE
   function openStripe() {
-    document.getElementById('stripe-total').textContent = formatPrice(cartTotal());
-    document.getElementById('stripe-modal').classList.add('open');
+    document.getElementById('stripe-total-amt').textContent = fmt(totalCart());
+    document.getElementById('stripe-overlay').classList.add('open');
+    document.getElementById('stripe-sheet').classList.add('open');
   }
   function closeStripe() {
-    document.getElementById('stripe-modal').classList.remove('open');
+    document.getElementById('stripe-overlay').classList.remove('open');
+    document.getElementById('stripe-sheet').classList.remove('open');
   }
-
-  function formatCard(el) {
+  function fmtCard(el) {
     let v = el.value.replace(/\D/g,'').substring(0,16);
     el.value = v.replace(/(.{4})/g,'$1 ').trim();
   }
-  function formatExp(el) {
+  function fmtExp(el) {
     let v = el.value.replace(/\D/g,'');
     if (v.length >= 2) v = v.substring(0,2) + '/' + v.substring(2,4);
     el.value = v;
   }
-
   function simulatePay() {
-    showToast('Paiement en cours...');
+    toast('Paiement en cours…');
     setTimeout(() => {
-      closeStripe();
-      document.getElementById('cart-panel').classList.remove('open');
-      cart = [];
-      updateCartCount();
-      renderCart();
-      showToast('Commande confirmée ! Béatrice vous contactera sous 24h.');
+      closeStripe(); closeCart();
+      cart = []; updateCount(); renderCart();
+      toast('Commande confirmée ! Béatrice vous contacte sous 24h.');
     }, 1800);
   }
-
   function simulateApplePay() {
-    showToast('Apple Pay — Confirmer sur votre appareil');
+    toast('Apple Pay — Confirmez sur votre appareil');
     setTimeout(() => {
-      closeStripe();
-      document.getElementById('cart-panel').classList.remove('open');
-      cart = [];
-      updateCartCount();
-      renderCart();
-      showToast('Commande confirmée ! Béatrice vous contactera sous 24h.');
+      closeStripe(); closeCart();
+      cart = []; updateCount(); renderCart();
+      toast('Commande confirmée ! Béatrice vous contacte sous 24h.');
     }, 2000);
   }
 
   // ADMIN
-  function toggleAdmin() {
-    document.getElementById('admin-panel').classList.toggle('open');
+  function openAdmin() {
+    document.getElementById('admin-overlay').classList.add('open');
+    document.getElementById('admin-sheet').classList.add('open');
     renderAdminList();
   }
-
-  function previewImage(input) {
-    const file = input.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = e => {
-      const thumb = document.getElementById('preview-thumb');
-      thumb.src = e.target.result;
-      thumb.style.display = 'block';
-    };
-    reader.readAsDataURL(file);
+  function closeAdmin() {
+    document.getElementById('admin-overlay').classList.remove('open');
+    document.getElementById('admin-sheet').classList.remove('open');
   }
-
+  function previewImg(input) {
+    const f = input.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = e => {
+      const img = document.getElementById('p-preview');
+      img.src = e.target.result; img.style.display = 'block';
+    };
+    r.readAsDataURL(f);
+  }
   function addPainting(e) {
     e.preventDefault();
-    const imageInput = document.getElementById('p-image');
-    const file = imageInput.files[0];
-    const palette = [
-      'linear-gradient(135deg,#c4763a 0%,#8b4e1e 50%,#d4956a 100%)',
-      'linear-gradient(160deg,#4a6b5a 0%,#7a8c6e 60%,#3d5c4a 100%)',
-      'linear-gradient(45deg,#c9897a 0%,#8c4f45 60%,#d4a898 100%)',
-      'linear-gradient(200deg,#4a6080 0%,#7a9ab0 50%,#2d4560 100%)',
-      'linear-gradient(110deg,#a03020 0%,#c05040 50%,#703020 100%)',
-      'linear-gradient(170deg,#7a6b4a 0%,#a08c60 60%,#5a4a30 100%)',
-    ];
-
-    const doAdd = (imgData) => {
-      const painting = {
+    const file = document.getElementById('p-image').files[0];
+    const doAdd = (img) => {
+      const p = {
         id: Date.now(),
         title: document.getElementById('p-title').value,
         price: parseFloat(document.getElementById('p-price').value),
         status: document.getElementById('p-status').value,
         size: document.getElementById('p-size').value,
         technique: document.getElementById('p-technique').value,
-        image: imgData,
-        color: palette[Math.floor(Math.random() * palette.length)],
+        image: img,
+        color: PALETTE[Math.floor(Math.random()*PALETTE.length)],
       };
-      paintings.push(painting);
-      savePaintings();
-      renderGallery();
-      renderAdminList();
+      paintings.push(p); savePaintings(); renderGallery(); renderAdminList();
       e.target.reset();
-      document.getElementById('preview-thumb').style.display = 'none';
-      showToast(`"${painting.title}" ajoutée`);
+      document.getElementById('p-preview').style.display = 'none';
+      toast(`"${p.title}" ajoutée au catalogue`);
     };
-
-    if (file) {
-      const reader = new FileReader();
-      reader.onload = ev => doAdd(ev.target.result);
-      reader.readAsDataURL(file);
-    } else {
-      doAdd(null);
-    }
+    if (file) { const r = new FileReader(); r.onload = ev => doAdd(ev.target.result); r.readAsDataURL(file); }
+    else doAdd(null);
   }
-
   function deletePainting(id) {
     const p = paintings.find(x => x.id === id);
     if (!confirm(`Supprimer "${p?.title}" ?`)) return;
     paintings = paintings.filter(x => x.id !== id);
     cart = cart.filter(x => x.id !== id);
-    savePaintings();
-    updateCartCount();
-    renderGallery();
-    renderAdminList();
-    showToast('Oeuvre supprimée');
+    savePaintings(); updateCount(); renderGallery(); renderAdminList();
+    toast('Oeuvre supprimée');
   }
-
   function renderAdminList() {
-    const el = document.getElementById('admin-items');
-    if (paintings.length === 0) { el.innerHTML = '<p style="font-family:\'DM Mono\',monospace;font-size:0.62rem;color:var(--ink-light)">Aucune oeuvre pour l\'instant.</p>'; return; }
+    const el = document.getElementById('admin-list');
+    if (!paintings.length) { el.innerHTML = '<p style="font-family:\'DM Mono\',monospace;font-size:0.62rem;color:var(--ink-light);padding:1rem 0">Aucune oeuvre.</p>'; return; }
     el.innerHTML = paintings.map(p => `
       <div class="admin-item">
-        <div class="admin-item-thumb" style="${p.image ? '' : 'background:' + (p.color || '#eee')}">
-          ${p.image ? `<img src="${p.image}" style="width:100%;height:100%;object-fit:cover" />` : ''}
+        <div class="admin-thumb" style="${p.image ? '' : 'background:'+p.color}">
+          ${p.image ? `<img src="${p.image}" style="width:100%;height:100%;object-fit:cover;border-radius:4px" />` : ''}
         </div>
         <div class="admin-item-info">
           <p class="admin-item-name">${p.title}</p>
-          <p class="admin-item-price">${formatPrice(p.price)} — ${p.status}</p>
+          <p class="admin-item-price">${fmt(p.price)} — ${p.status}</p>
         </div>
-        <button class="admin-item-del" onclick="deletePainting(${p.id})">Suppr.</button>
+        <button class="admin-del" onclick="deletePainting(${p.id})">Suppr.</button>
       </div>
     `).join('');
   }
 
-  // CONTACT
-  function handleContact(e) {
-    e.preventDefault();
-    showToast('Message envoyé — Béatrice vous répondra rapidement.');
-    e.target.reset();
+  // MENU
+  function toggleMenu() {
+    document.getElementById('mobile-menu').classList.toggle('open');
   }
 
   // TOAST
-  function showToast(msg) {
+  function toast(msg) {
     const t = document.getElementById('toast');
-    t.textContent = msg;
-    t.classList.add('show');
-    setTimeout(() => t.classList.remove('show'), 3200);
+    t.textContent = msg; t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
   }
-
-  // SCROLL ANIMATIONS
-  const observer = new IntersectionObserver(entries => {
-    entries.forEach(e => {
-      if (e.isIntersecting) {
-        e.target.classList.add('visible');
-      }
-    });
-  }, { threshold: 0.1 });
 
   // INIT
   renderGallery();
